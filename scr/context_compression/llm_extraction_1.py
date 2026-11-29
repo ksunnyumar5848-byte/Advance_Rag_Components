@@ -14,7 +14,7 @@ from rag_utils import (
     print_banner,
     split_documents,
     create_faisse_store,
-    display_documents
+    display_documents,
 )
 
 def extract_relevent_chunks(question:str,passege:str)->str:
@@ -57,5 +57,42 @@ def main():
             score_label="FAISS distance (lower is closer)",
             heading="Passages before extraction",
     )
+    original_text= "\n\n".join(document.page_content for document in documents)
+
+    extracts = []
+    print_banner("Extraction from each passage")
+
+    for index ,document in enumerate(documents,start=1):
+        extracted=extract_relevent_chunks(question,document.page_content)
+        before=count_token(document.page_content)
+        after=count_token(extracted)
+
+        print(f"\nPassage {index}: {before} tokens before, {after} tokens after")
+        print(extracted or "(nothing kept)")
+
+        if extracted:
+            extracts.append(extracted)
+        compressed = "\n\n".join(extracts)
+        print_banner("Token comparison")
+        print(f"Tokens in retrieved passages: {count_token(original_text)}")
+        print(f"Tokens in extracted evidence: {count_token(compressed)}")
+        print("The answer step below sees only the extracted evidence.")
+
+    answer = chat(
+                "Answer the question in two or three sentences using only the evidence.\n\n"
+                f"Question: {question}\n\nEvidence:\n{compressed}"
+            )
+    print_banner("Answer from compressed context")
+    print(answer)
+
+           
+        
+        
+if __name__ == "__main__":
+     main()
+        
+
+
+
     
 
