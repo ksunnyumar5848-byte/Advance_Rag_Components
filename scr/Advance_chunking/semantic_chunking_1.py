@@ -53,7 +53,7 @@ def consion_simalarity(left,right):
         return 0.0
     return float(np.dot(left_vector, right_vector) / denominator)
 
-def semantic_chunk(sentance:list[str],embeddings):
+def semantic_chunk(sentences:list[str],embeddings):
     """
     Group sentences into chunks based on semantic similarity.
     
@@ -66,7 +66,7 @@ def semantic_chunk(sentance:list[str],embeddings):
             A sentence with a significant topic change may start a new chunk
 
     """
-    vector=embeddings.embed_document(sentance)
+    vector=embeddings.embed_document(sentences)
 
     similarities=[
         consion_simalarity(vector[index],vector[index+1])
@@ -80,6 +80,26 @@ def semantic_chunk(sentance:list[str],embeddings):
             f"A new chunk starts when similarity is at or below the "
             f"{SIMILARITY_BREAKPOINT_PERCENTILE}th percentile ({threshold:.3f})."
     )
+
+    for index, similarity in enumerate(similarities):
+        marker = "  BREAK" if similarity <= threshold else ""
+        preview = sentences[index + 1][:70]  # Display only the first 70 characters.
+        print(f"{index:02d} -> {index + 1:02d}  {similarity:.3f}{marker}  {preview}")
+    
+        # Start the first chunk with the first sentence.
+        groups: list[list[str]] = [[sentences[0]]]
+    
+        # Decide whether each next sentence belongs to the current chunk or starts a new one.
+        for index, similarity in enumerate(similarities):
+            if similarity <= threshold:
+                groups.append([sentences[index + 1]])  # Start a new chunk at a topic boundary.
+            else:
+                groups[-1].append(sentences[index + 1])  # Add to the current chunk.
+    
+        # Join the sentences within each group into a single text chunk.
+        chunks = [" ".join(group) for group in groups]
+        return chunks, threshold
+
     
 
 
