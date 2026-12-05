@@ -53,4 +53,36 @@ def consion_simalarity(left,right):
         return 0.0
     return float(np.dot(left_vector, right_vector) / denominator)
 
+def semantic_chunk(sentance:list[str],embeddings):
+    """
+    Group sentences into chunks based on semantic similarity.
+    
+        Returns:
+            chunks: Groups of sentences that are semantically related.
+            threshold: The similarity score used to decide where to split.
+    
+        Example:
+            Sentences discussing the same topic stay together.
+            A sentence with a significant topic change may start a new chunk
+
+    """
+    vector=embeddings.embed_document(sentance)
+
+    similarities=[
+        consion_simalarity(vector[index],vector[index+1])
+        for index in range(len(vector)-1)
+    ]
+
+    threshold = float(np.percentile(similarities, SIMILARITY_BREAKPOINT_PERCENTILE))
+    
+    print_banner("Similarity between neighboring sentences")
+    print(
+            f"A new chunk starts when similarity is at or below the "
+            f"{SIMILARITY_BREAKPOINT_PERCENTILE}th percentile ({threshold:.3f})."
+    )
+    
+
+
+    
+
 
