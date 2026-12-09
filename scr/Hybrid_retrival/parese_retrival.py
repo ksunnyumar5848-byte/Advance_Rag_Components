@@ -32,3 +32,12 @@ def main():
         for document ,score in  zip(retriver.docs,all_score)
     }
     scores=[round(score_for_documents[id(document),4]) for document in ranked]
+
+    display_documents(
+    ranked,
+    scores,
+    score_label="BM25 score (higher is better)",
+    heading="BM25 results"
+    )
+if __name__=="__main__":
+    main()
