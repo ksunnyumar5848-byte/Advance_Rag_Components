@@ -1,7 +1,12 @@
 import re
 from pathlib import Path
+import sys
+import os
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 from langchain_community.retrievers import BM25Retriever
-from rag_utils import load_faiss_store ,create_faisse_store, Load_Documnet, count_token, print_banner,display_documents,split_documents
+from rag_utils import  Load_Documnet,  print_banner,display_documents,split_documents
 from config import TOP_K
 
 def tokenize(text: str) -> list[str]:
@@ -21,17 +26,20 @@ def main():
         )
     print("This script does not call the Gemini api llm .")
 
-    chunks=split_documents(Load_Documnet)
+    chunks=split_documents(Load_Documnet())
     retriver=BM25Retriever.from_documents(chunks,preprocess_func=tokenize)
     retriver.k=TOP_K
     ranked=retriver.invoke(query)
-    all_score=retriver.vectorizer.get_score(tokenize(query))
+    all_score=retriver.vectorizer.get_scores(tokenize(query))
 
     score_for_documents={
         id(document):float(score)
         for document ,score in  zip(retriver.docs,all_score)
     }
-    scores=[round(score_for_documents[id(document),4]) for document in ranked]
+    scores = [
+    round(score_for_documents[id(document)], 4)
+    for document in ranked
+]
 
     display_documents(
     ranked,
