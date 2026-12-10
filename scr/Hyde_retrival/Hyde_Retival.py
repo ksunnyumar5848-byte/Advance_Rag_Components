@@ -8,7 +8,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from rag_utils import Load_Documnet, split_documents,create_faisse_store,print_banner,display_documents
 from config import TOP_K,CHAT_MODEL
-from llm_client import chat , get_chat_model
+from llm_client import chat , get_embedding_model
 
 def hypothitical_message(query:str):
     """
@@ -42,13 +42,32 @@ def main():
 
     chunks=split_documents(Load_Documnet())
     store=create_faisse_store(chunks)
-    direct=store.asimilarity_search_with_score(query,TOP_K)
+    direct=store.similarity_search_with_score(query,k=TOP_K)
     display_documents(
         [ document for document , score in direct],
         [score for document , score in direct],
         score_label="FAISS distance (lower is closer)",
         heading="Search with user Query "
     )
+
+    embedding=get_embedding_model()
+    vector=embedding.embed_query(hypothitical)
+    hyde_found=store.similarity_search_with_score(vector,k=TOP_K)
+
+    display_documents(
+        [document for document ,score in hyde_found],
+        [score for document , score in hyde_found],
+         score_label="FAISS distance (lower is closer)",
+        heading="Search with the hypothetical passage",
+    )
+    print(
+            "\nThe second list is ranked against the hypothetical passage, not against "
+            "the short user question. Passages written in the same style move up."
+        )
+    
+if __name__=="__main__":
+    main()
+
 
     
             
