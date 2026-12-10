@@ -6,8 +6,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from rag_utils import Load_Documnet, split_documents,create_faisse_store
-from config import TOP_K
+from rag_utils import Load_Documnet, split_documents,create_faisse_store,print_banner,display_documents
+from config import TOP_K,CHAT_MODEL
 from llm_client import chat , get_chat_model
 
 def hypothitical_message(query:str):
@@ -23,3 +23,32 @@ def hypothitical_message(query:str):
         Question:{query}
         """
     return chat(prompt)
+
+def main():
+    print_banner("Hyde Retrival ")
+    print(f"Model name: {CHAT_MODEL}")
+    query="People say they get kicked out of Atlas after a while and have to sign in again. What should the app do?"
+    print(f"user Query : {query}")
+
+    print(
+            "The troubleshooting guide already says the app 'kicked them out' and maps that "
+            "complaint to AUTH-401. The refresh endpoint is in a nearby section. HyDE embeds "
+            "a model-written support passage and searches with that vector instead of the "
+            "short question. Compare the two ranked lists."
+        )
+    hypothitical=hypothitical_message(query)
+    print_banner("Hypothitical Message")
+    print(hypothitical)
+
+    chunks=split_documents(Load_Documnet())
+    store=create_faisse_store(chunks)
+    direct=store.asimilarity_search_with_score(query,TOP_K)
+    display_documents(
+        [ document for document , score in direct],
+        [score for document , score in direct],
+        score_label="FAISS distance (lower is closer)",
+        heading="Search with user Query "
+    )
+
+    
+            
