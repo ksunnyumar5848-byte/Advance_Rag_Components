@@ -4,7 +4,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
-from llm_client import chat
+from llm_client import chat ,CHAT_MODEL
 from rag_utils import create_faisse_store,Load_Documnet,split_documents,Document_label, print_banner
 
 def order_for_longcontext(document:str):
@@ -23,3 +23,15 @@ def order_for_longcontext(document:str):
             back.append(chunk)
     back.reverse()
     return front+back
+
+def main():
+    print_banner("Context ordring ans ")
+    print(f"chat model : {CHAT_MODEL}")
+
+    question = (
+            "What was Northwind Q4 2024 revenue, how many annual leave days does the "
+            "2024 policy allow, and what is the domestic hotel cap?")
+    print(f"Question: {question}")
+    print(
+            "A long prompt can bury a useful passage in the middle. "
+            "This script moves high-ranked passages to the start and the end." )
