@@ -17,8 +17,8 @@ def order_for_longcontext(document:str):
     front=[]
     back=[]
 
-    for chunk , index in enumerate(document):
-        if index%2==0:
+    for index, chunk in enumerate(document):
+        if index % 2 ==0:
             front.append(chunk)
         else:
             back.append(chunk)
@@ -66,6 +66,21 @@ def main():
                 f"relevance rank {original_position[id(document)]} | "
                 f"{Document_label(document)}"
             )
+    context = "\n\n".join(
+            f"[{Document_label(document)}]\n{document.page_content.strip()}"
+            for document in ordered
+        )
+    answer = chat(
+            "Answer the question in a few sentences using only the context. "
+            "The passages are ordered so the strongest evidence is at the start and the end.\n\n"
+            f"Question: {question}\n\nContext:\n{context}"
+        )
+    
+    print_banner("Answer from the reordered context")
+    print(answer)  # Display the final LLM-generated answer
 
+if __name__ == "__main__":
+    main()  
+    
 
 
