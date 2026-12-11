@@ -42,8 +42,30 @@ def main():
 
     found=store.similarity_search_with_score(question,k=LONG_CONTEXT_TOP_K)
 
-    relevence_order=[document for document , score in found]
+    relevance_order=[document for document , score in found]
 
     print_banner("Relevance order from FAISS")
     print("Position 1 is the closest passage. Lower distance is closer.")
+
+    # this methods are the print priviours information form the data based 
+    for index, (document,score) in enumerate(found):
+        print(f"index position : {index}  distance : {score} {Document_label(document)}")
+
+    ordered=order_for_longcontext(relevance_order)
+
+    original_position = {id(document): index for index, document in enumerate(relevance_order, start=1)}
+    
+    print_banner("Order sent in the prompt")
+    last_position = len(ordered)
+
+    for position, document in enumerate(ordered, start=1):
+            # Label each position as start, middle, or end of the prompt.
+            place = "start" if position == 1 else "end" if position == last_position else "middle"
+            print(
+                f"Prompt position {position} ({place}) <- "
+                f"relevance rank {original_position[id(document)]} | "
+                f"{Document_label(document)}"
+            )
+
+
 
