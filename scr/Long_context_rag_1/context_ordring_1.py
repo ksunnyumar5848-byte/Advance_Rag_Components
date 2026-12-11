@@ -6,6 +6,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 from llm_client import chat ,CHAT_MODEL
 from rag_utils import create_faisse_store,Load_Documnet,split_documents,Document_label, print_banner
+from config import LONG_CONTEXT_TOP_K
 
 def order_for_longcontext(document:str):
     """
@@ -35,3 +36,14 @@ def main():
     print(
             "A long prompt can bury a useful passage in the middle. "
             "This script moves high-ranked passages to the start and the end." )
+
+    chunks=split_documents(Load_Documnet())
+    store=create_faisse_store(chunks)
+
+    found=store.similarity_search_with_score(question,k=LONG_CONTEXT_TOP_K)
+
+    relevence_order=[document for document , score in found]
+
+    print_banner("Relevance order from FAISS")
+    print("Position 1 is the closest passage. Lower distance is closer.")
+
