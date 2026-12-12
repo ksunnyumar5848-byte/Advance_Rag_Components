@@ -48,6 +48,49 @@ def support_articles_from_2025(metadata: dict) -> bool:
         metadata.get("department") == "Customer Support"
         and metadata.get("year") == "2025"
     )
+
+def main() -> None:
+    print_banner("Metadata filtering")
+    print(
+        "Distances are computed first, then metadata drops passages. "
+        "fetch_k must be large enough to see matching passages after that drop."
+    )
+    leave_query = "How many paid annual leave days does a full-time employee receive?"
+    support_query = "What does error AUTH-401 mean?"
+    print(f"Leave query: {leave_query}")
+    print(f"Support query: {support_query}")
+
+    chunks = split_documents(Load_Documnet())
+    store = create_faisse_store(chunks)
+    fetch_k = len(chunks)
+
+    search(store, leave_query, None, fetch_k, "Example 1: no metadata filter")
+    search(
+        store,
+        leave_query,
+        {"year": "2023"},
+        fetch_k,
+        "Example 2: one condition, year 2023",
+    )
+    search(
+        store,
+        leave_query,
+        {"department": "Human Resources", "year": "2024"},
+        fetch_k,
+        "Example 3: two conditions, Human Resources and year 2024",
+    )
+    search(
+        store,
+        support_query,
+        support_articles_from_2025,
+        fetch_k,
+        "Example 4: a function filter for Customer Support in 2025",
+    )
+
+
+if __name__ == "__main__":
+    main()
+
     
     
 
