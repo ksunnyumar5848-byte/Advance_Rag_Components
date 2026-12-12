@@ -20,12 +20,12 @@ def select_within_budget(documents)->tuple[list,list]:
     for document in documents:
         token=count_token(documents.page_content())
         if used_token+token>TOKEN_BUDGET:
-            droped.append(document,token)
+            dropped.append(document,token)
             continue
         
         selected.append(document)
         used_token+=token
-    return selected ,droped
+    return selected ,dropped
 
 def main():
     print_banner("Long context retrival")
@@ -63,6 +63,22 @@ def main():
             print(f"document : {Document_label(document.page_content)} token : {token}")
     else:
         print("fill every thing in the budget ")
+    context = "\n\n".join(
+            f"[{Document_label(document)}]\n{document.page_content.strip()}"
+            for document in selected
+        )
+    answer = chat(
+            "Answer the question in a few sentences using only the context. "
+            "If a fact is missing, say so.\n\n"
+            f"Question: {question}\n\nContext:\n{context}"
+        )
+    print_banner("Answer from the budgeted context")
+    print(answer)
+    
+    
+    if __name__ == "__main__":
+        main()
+    
 
     
     
