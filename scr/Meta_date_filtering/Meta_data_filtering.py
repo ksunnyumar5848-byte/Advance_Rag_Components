@@ -42,6 +42,13 @@ def search(store,quary:str,metadata_filtering,featch_k:int,Heading:str):
         heading="Matching passages",
     )
     
+def support_articles_from_2025(metadata: dict) -> bool:
+    """department is Customer Support and year is 2025."""
+    return (
+        metadata.get("department") == "Customer Support"
+        and metadata.get("year") == "2025"
+    )
+    
     
 
     
