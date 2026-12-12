@@ -9,13 +9,13 @@ from rag_utils import Load_Documnet,create_faisse_store,print_banner,Document_la
 from config import LONG_CONTEXT_TOP_K,CHAT_MODEL,TOKEN_BUDGET
 from llm_client import chat 
 
-def select_within_bugget(documents)->tuple[list,list]:
+def select_within_budget(documents)->tuple[list,list]:
     """
      store the best message and if bugget token are less then not store 
     """
     selected=[]
     used_token=0 
-    droped=[]
+    dropped=[]
 
     for document in documents:
         token=count_token(documents.page_content())
@@ -40,6 +40,29 @@ def main():
     chunks=split_documents(Load_Documnet())
     store=create_faisse_store(chunks)
     found=store.similarity_search_with_score(question,k=LONG_CONTEXT_TOP_K)
+    corpus_tokens=sum(count_token(chunk.page_content) for chunk in chunks)
+
+    retrieved=[document for document , score in found]
+    print_banner("Retrieved passages before the budget")
+    print(f"Chunks in the full knowledge base: {len(chunks)} ({corpus_tokens} tokens)")
+    print(f"Chunks retrieved: {len(retrieved)}")
+
+    for index, (document,score) in enumerate(found):
+        token=count_token(document.page_content)
+        print(f"index : {index}  {Document_label(document.page_content)} | total_token: {token} , | distance :{float(score)*4} ")
+
+    selected, dropped = select_within_budget(retrieved)
+    selected_tokens = sum(count_token(document.page_content) for document in selected)
+    print_banner("After the token budget")
+    print(f"Kept {len(selected)} passages and {selected_tokens} tokens.")
+    print(f"Full corpus tokens that were not sent: {corpus_tokens - selected_tokens}")
+
+    if dropped:
+        print("droped because they did not fit ")
+        for document , token in dropped:
+            print(f"document : {Document_label(document.page_content)} token : {token}")
+    else:
+        print("fill every thing in the budget ")
 
     
     
